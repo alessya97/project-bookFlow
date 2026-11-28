@@ -9,6 +9,7 @@ import {
   DEFAULT_ANALYZED_DRAFT,
   INITIAL_BOOKS,
 } from './data/books';
+import { analyzeBookViaWebhook } from './services/analyzeWebhook';
 import {
   AnalyzedBookDraft,
   Book,
@@ -23,11 +24,11 @@ export default function App() {
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Smart Bookshelf state (initially matches "The Silent Patient" from the screenshots)
-  const [titleInput, setTitleInput] = useState(DEFAULT_ANALYZED_DRAFT.title);
-  const [authorInput, setAuthorInput] = useState(DEFAULT_ANALYZED_DRAFT.author);
+  // Smart Bookshelf state: starts empty, filled in by the user
+  const [titleInput, setTitleInput] = useState('');
+  const [authorInput, setAuthorInput] = useState('');
   const [reviewInput, setReviewInput] = useState('');
-  const [draft, setDraft] = useState<AnalyzedBookDraft>(DEFAULT_ANALYZED_DRAFT);
+  const [draft, setDraft] = useState<AnalyzedBookDraft | null>(null);
   const [selectedBookId, setSelectedBookId] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [statusBanner, setStatusBanner] = useState<string | null>(null);
@@ -69,6 +70,7 @@ export default function App() {
   }, [books, activeShelf, selectedGenre, selectedTag, searchQuery]);
 
   const matchingCatalogBook = useMemo(() => {
+    if (!draft) return null;
     const normalizedTitle = draft.title.trim().toLowerCase();
     const normalizedAuthor = draft.author.trim().toLowerCase();
     return (
@@ -78,7 +80,7 @@ export default function App() {
           b.author.toLowerCase() === normalizedAuthor
       ) ?? null
     );
-  }, [books, draft.title, draft.author]);
+  }, [books, draft]);
 
   const showTemporaryStatus = (message: string) => {
     setStatusBanner(message);
@@ -90,6 +92,16 @@ export default function App() {
   const handleSelectShelf = (shelf: ShelfListType) => {
     setActiveShelf(shelf);
     setSelectedBookId(null);
+  };
+
+  const handleOpenNewBookshelf = () => {
+    setTitleInput('');
+    setAuthorInput('');
+    setReviewInput('');
+    setDraft(null);
+    setSelectedBookId(null);
+    setStatusBanner(null);
+    setMobileView('bookshelf');
   };
 
   const handleClearFilters = () => {
@@ -129,24 +141,49 @@ export default function App() {
     setMobileView('bookshelf');
   };
 
-  const runAnalysis = (title: string, author: string, review?: string) => {
+  const runAnalysis = async (
+    title: string,
+    author: string,
+    review?: string
+  ) => {
     const trimmedTitle = title.trim();
     if (!trimmedTitle) return;
+    const trimmedAuthor = author.trim();
+    const trimmedReview = review?.trim() || undefined;
 
     setIsAnalyzing(true);
     setStatusBanner(null);
 
-    window.setTimeout(() => {
-      const result = analyzeBookLocally(
-        trimmedTitle,
-        author.trim(),
-        books,
-        review
+    // Local analysis is the base; webhook fields override it.
+    const localResult = analyzeBookLocally(
+      trimmedTitle,
+      trimmedAuthor,
+      books,
+      trimmedReview
+    );
+
+    try {
+      const result = await analyzeBookViaWebhook(
+        {
+          title: trimmedTitle,
+          author: trimmedAuthor,
+          review: trimmedReview,
+          language: 'it',
+        },
+        localResult,
+        AbortSignal.timeout(30000)
       );
       setDraft(result);
+    } catch (error) {
+      console.error('Analyze webhook failed:', error);
+      setDraft(localResult);
+      showTemporaryStatus(
+        'Analysis service unavailable, showing a local analysis.'
+      );
+    } finally {
       setSelectedBookId(null);
       setIsAnalyzing(false);
-    }, 320);
+    }
   };
 
   const handleAnalyze = () => {
@@ -154,6 +191,7 @@ export default function App() {
   };
 
   const handleAddBook = (targetShelf: ShelfListType) => {
+    if (!draft) return;
     const cleanTitle = draft.title.trim();
     const cleanAuthor = draft.author.trim();
 
@@ -196,7 +234,9 @@ export default function App() {
     setSelectedBookId(newBook.id);
     setSelectedGenre(null);
     setSelectedTag(null);
-    showTemporaryStatus(`Added "${newBook.title}" to ${targetShelf === 'wishlist' ? 'Wishlist' : 'Read'}.`);
+    showTemporaryStatus(
+      `Added "${newBook.title}" to ${targetShelf === 'wishlist' ? 'Wishlist' : 'Read'}.`
+    );
   };
 
   const handleMoveShelf = (bookId: string, targetShelf: ShelfListType) => {
@@ -304,7 +344,7 @@ export default function App() {
             <MobileBottomBar
               activeShelf={activeShelf}
               onSelectShelf={handleSelectShelf}
-              onOpenBookshelf={() => setMobileView('bookshelf')}
+              onOpenBookshelf={handleOpenNewBookshelf}
             />
 
             <MobileFilterSheet

@@ -34,6 +34,14 @@ export default defineConfig(() => {
       },
     },
     server: {
+      // Forwards /n8n/* to the local n8n instance to avoid CORS in dev.
+      proxy: {
+        '/n8n': {
+          target: process.env.N8N_URL ?? 'http://localhost:5678',
+          changeOrigin: true,
+          rewrite: (p: string) => p.replace(/^\/n8n/, ''),
+        },
+      },
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

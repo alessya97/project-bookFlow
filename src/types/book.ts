@@ -36,7 +36,8 @@ export interface AnalyzedBookDraft {
   aiSummary: string;
   userReview?: string;
   tags: [string, string, string];
-  recommendations: [BookRecommendation, BookRecommendation, BookRecommendation];
+  /** Up to 3 recommendations (the webhook may return fewer). */
+  recommendations: BookRecommendation[];
   coverUrl?: string;
   coverTone?: string;
   isbn?: string;

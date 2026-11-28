@@ -17,7 +17,7 @@ interface SmartBookshelfProps {
   onReviewInputChange: (value: string) => void;
   onAnalyze: () => void;
   isAnalyzing: boolean;
-  draft: AnalyzedBookDraft;
+  draft: AnalyzedBookDraft | null;
   matchingCatalogBook: Book | null;
   onAddBook: (shelf: ShelfListType) => void;
   onMoveShelf: (bookId: string, targetShelf: ShelfListType) => void;
@@ -187,172 +187,188 @@ export function SmartBookshelf({
         </div>
       )}
 
-      {/* Book Analysis Card */}
-      <div className="mt-4 rounded-[20px] bg-[#F2F2EF] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-        <div className="flex gap-4">
-          <BookCover
-            title={draft.title}
-            author={draft.author}
-            coverUrl={draft.coverUrl}
-            coverTone={draft.coverTone}
-            className="h-[132px] w-[90px] shrink-0"
-          />
-
-          <dl className="flex-1 min-w-0 space-y-2 py-0.5 text-[12.5px]">
-            <div className="grid grid-cols-[58px_1fr] gap-2 items-baseline">
-              <dt className="font-semibold text-[#171717]">Title</dt>
-              <dd className="text-[#73736E] leading-snug">{draft.title}</dd>
-            </div>
-            <div className="grid grid-cols-[58px_1fr] gap-2 items-baseline">
-              <dt className="font-semibold text-[#171717]">Author</dt>
-              <dd className="text-[#73736E] leading-snug">{draft.author}</dd>
-            </div>
-            <div className="grid grid-cols-[58px_1fr] gap-2 items-baseline">
-              <dt className="font-semibold text-[#171717]">Genre</dt>
-              <dd className="text-[#73736E] leading-snug">{draft.genre}</dd>
-            </div>
-            <div className="grid grid-cols-[58px_1fr] gap-2 items-baseline">
-              <dt className="font-semibold text-[#171717]">Year</dt>
-              <dd className="tabular-nums text-[#73736E]">
-                {draft.publishedYear < 0
-                  ? `${Math.abs(draft.publishedYear)} BCE`
-                  : draft.publishedYear}
-              </dd>
-            </div>
-          </dl>
-        </div>
-
-        {/* Plot */}
-        <div className="mt-3.5">
-          <h3 className="text-[13.5px] font-semibold text-[#171717]">Plot</h3>
+      {!draft ? (
+        <div className="mt-4 rounded-[20px] border border-dashed border-[#6E6E68]/60 bg-[#F2F2EF]/60 px-4 py-8 text-center">
+          <p className="text-[13.5px] font-semibold text-[#171717]">
+            No book analyzed yet
+          </p>
           <p className="mt-1 text-[12.5px] leading-relaxed text-[#73736E]">
-            {draft.aiSummary}
+            Enter a title and author, then tap Analyze to see the plot, tags and
+            recommendations.
           </p>
         </div>
+      ) : (
+        <>
+          {/* Book Analysis Card */}
+          <div className="mt-4 rounded-[20px] bg-[#F2F2EF] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+            <div className="flex gap-4">
+              <BookCover
+                title={draft.title}
+                author={draft.author}
+                coverUrl={draft.coverUrl}
+                coverTone={draft.coverTone}
+                className="h-[132px] w-[90px] shrink-0"
+              />
 
-        {draft.userReview && (
-          <div className="mt-2.5 border-t border-[#E2E2DC] pt-2">
-            <h4 className="text-[12px] font-semibold text-[#171717]">
-              Personal note
-            </h4>
-            <p className="mt-0.5 text-[12px] leading-relaxed text-[#5E5E59]">
-              {draft.userReview}
-            </p>
-          </div>
-        )}
-
-        {/* Interactive Filter Tags */}
-        <div className="mt-3.5 flex flex-wrap items-center gap-2">
-          {draft.tags.map((tag) => {
-            const active = selectedTag === tag;
-            return (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => onSelectTag(tag)}
-                className={`rounded-full px-3.5 py-1 text-[11.5px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  active
-                    ? 'bg-[#1C1C1B] text-white'
-                    : 'bg-[#DCDCD6] text-[#3F3F3C] hover:bg-[#CECEC7]'
-                }`}
-              >
-                {tag}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Add / Shelf Status Actions */}
-        <div className="mt-4 flex flex-col lg:flex-row lg:items-center lg:justify-end gap-2">
-          {matchingCatalogBook ? (
-            <div className="flex w-full items-center justify-between gap-2 pt-1">
-              <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#3F3F3C]">
-                <Check className="h-3.5 w-3.5 text-[#171717]" />
-                <span>
-                  Saved in{' '}
-                  {matchingCatalogBook.shelf === 'wishlist' ? 'Wishlist' : 'Read'}
-                </span>
-              </span>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() =>
-                    onMoveShelf(
-                      matchingCatalogBook.id,
-                      matchingCatalogBook.shelf === 'wishlist'
-                        ? 'read'
-                        : 'wishlist'
-                    )
-                  }
-                  className="rounded-full bg-[#1C1C1B] px-4 py-1.5 text-[12.5px] font-medium text-white hover:bg-[#31312F] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  {matchingCatalogBook.shelf === 'wishlist'
-                    ? 'Mark Read'
-                    : 'To Wishlist'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onDeleteBook(matchingCatalogBook.id)}
-                  aria-label="Remove book from catalog"
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-[#73736E] hover:bg-black/5 hover:text-[#B91C1C] transition-colors cursor-pointer"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => onAddBook('wishlist')}
-              className="w-full lg:w-auto min-h-[40px] rounded-full bg-[#1C1C1B] px-7 py-2 text-[13.5px] font-medium text-white hover:bg-[#31312F] active:scale-[0.98] transition-all whitespace-nowrap cursor-pointer"
-            >
-              Add
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Recommendations Card */}
-      <div className="mt-3.5 rounded-[20px] bg-[#F2F2EF] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-        <h3 className="text-[13.5px] font-semibold text-[#171717] pb-2">
-          Recommendations
-        </h3>
-
-        <div className="divide-y divide-[#BFBFB8]">
-          {draft.recommendations.map((rec, index) => (
-            <button
-              key={`${rec.title}-${index}`}
-              type="button"
-              onClick={() => onSelectRecommendation(rec)}
-              className="group w-full py-2.5 first:pt-1 last:pb-0.5 text-left transition-colors hover:bg-black/[0.02] rounded-lg px-1 -mx-1 cursor-pointer"
-            >
-              <div className="grid grid-cols-[44%_1fr] gap-2.5 items-start">
-                <div className="space-y-1 min-w-0 text-[11.5px]">
-                  <div className="flex gap-1.5 items-baseline">
-                    <span className="font-semibold text-[#171717] shrink-0">
-                      Title
-                    </span>
-                    <span className="text-[#73736E] group-hover:text-[#171717] truncate transition-colors">
-                      {rec.title}
-                    </span>
-                  </div>
-                  <div className="flex gap-1.5 items-baseline">
-                    <span className="font-semibold text-[#171717] shrink-0">
-                      Author
-                    </span>
-                    <span className="text-[#73736E] truncate">{rec.author}</span>
-                  </div>
+              <dl className="flex-1 min-w-0 space-y-2 py-0.5 text-[12.5px]">
+                <div className="grid grid-cols-[58px_1fr] gap-2 items-baseline">
+                  <dt className="font-semibold text-[#171717]">Title</dt>
+                  <dd className="text-[#73736E] leading-snug">{draft.title}</dd>
                 </div>
+                <div className="grid grid-cols-[58px_1fr] gap-2 items-baseline">
+                  <dt className="font-semibold text-[#171717]">Author</dt>
+                  <dd className="text-[#73736E] leading-snug">
+                    {draft.author}
+                  </dd>
+                </div>
+                <div className="grid grid-cols-[58px_1fr] gap-2 items-baseline">
+                  <dt className="font-semibold text-[#171717]">Genre</dt>
+                  <dd className="text-[#73736E] leading-snug">{draft.genre}</dd>
+                </div>
+              </dl>
+            </div>
 
-                <p className="text-[11.5px] leading-snug text-[#73736E]">
-                  <span className="font-semibold text-[#7C3AED]">Reason: </span>
-                  {rec.reason}
+            {/* Plot */}
+            <div className="mt-3.5">
+              <h3 className="text-[13.5px] font-semibold text-[#171717]">
+                Plot
+              </h3>
+              <p className="mt-1 text-[12.5px] leading-relaxed text-[#73736E]">
+                {draft.aiSummary}
+              </p>
+            </div>
+
+            {draft.userReview && (
+              <div className="mt-2.5 border-t border-[#E2E2DC] pt-2">
+                <h4 className="text-[12px] font-semibold text-[#171717]">
+                  Personal note
+                </h4>
+                <p className="mt-0.5 text-[12px] leading-relaxed text-[#5E5E59]">
+                  {draft.userReview}
                 </p>
               </div>
-            </button>
-          ))}
-        </div>
-      </div>
+            )}
+
+            {/* Interactive Filter Tags */}
+            <div className="mt-3.5 flex flex-wrap items-center gap-2">
+              {draft.tags.map((tag) => {
+                const active = selectedTag === tag;
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => onSelectTag(tag)}
+                    className={`rounded-full px-3.5 py-1 text-[11.5px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      active
+                        ? 'bg-[#1C1C1B] text-white'
+                        : 'bg-[#DCDCD6] text-[#3F3F3C] hover:bg-[#CECEC7]'
+                    }`}
+                  >
+                    {tag}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Add / Shelf Status Actions */}
+            <div className="mt-4 flex flex-col lg:flex-row lg:items-center lg:justify-end gap-2">
+              {matchingCatalogBook ? (
+                <div className="flex w-full items-center justify-between gap-2 pt-1">
+                  <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#3F3F3C]">
+                    <Check className="h-3.5 w-3.5 text-[#171717]" />
+                    <span>
+                      Saved in{' '}
+                      {matchingCatalogBook.shelf === 'wishlist'
+                        ? 'Wishlist'
+                        : 'Read'}
+                    </span>
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onMoveShelf(
+                          matchingCatalogBook.id,
+                          matchingCatalogBook.shelf === 'wishlist'
+                            ? 'read'
+                            : 'wishlist'
+                        )
+                      }
+                      className="rounded-full bg-[#1C1C1B] px-4 py-1.5 text-[12.5px] font-medium text-white hover:bg-[#31312F] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      {matchingCatalogBook.shelf === 'wishlist'
+                        ? 'Mark Read'
+                        : 'To Wishlist'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteBook(matchingCatalogBook.id)}
+                      aria-label="Remove book from catalog"
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-[#73736E] hover:bg-black/5 hover:text-[#B91C1C] transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onAddBook('wishlist')}
+                  className="w-full lg:w-auto min-h-[40px] rounded-full bg-[#1C1C1B] px-7 py-2 text-[13.5px] font-medium text-white hover:bg-[#31312F] active:scale-[0.98] transition-all whitespace-nowrap cursor-pointer"
+                >
+                  Add
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Recommendations Card */}
+          <div className="mt-3.5 rounded-[20px] bg-[#F2F2EF] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+            <h3 className="text-[13.5px] font-semibold text-[#171717] pb-2">
+              Recommendations
+            </h3>
+
+            <div className="divide-y divide-[#BFBFB8]">
+              {draft.ai_recommendations.map((rec, index) => (
+                <button
+                  key={`${rec.title}-${index}`}
+                  type="button"
+                  onClick={() => onSelectRecommendation(rec)}
+                  className="group w-full py-2.5 first:pt-1 last:pb-0.5 text-left transition-colors hover:bg-black/[0.02] rounded-lg px-1 -mx-1 cursor-pointer"
+                >
+                  <div className="grid grid-cols-[44%_1fr] gap-2.5 items-start">
+                    <div className="space-y-1 min-w-0 text-[11.5px]">
+                      <div className="flex gap-1.5 items-baseline">
+                        <span className="font-semibold text-[#171717] shrink-0">
+                          Title
+                        </span>
+                        <span className="text-[#73736E] group-hover:text-[#171717] truncate transition-colors">
+                          {rec.title}
+                        </span>
+                      </div>
+                      <div className="flex gap-1.5 items-baseline">
+                        <span className="font-semibold text-[#171717] shrink-0">
+                          Author
+                        </span>
+                        <span className="text-[#73736E] truncate">
+                          {rec.author}
+                        </span>
+                      </div>
+                    </div>
+
+                    <p className="text-[11.5px] leading-snug text-[#73736E]">
+                      <span className="font-semibold text-[#7C3AED]">
+                        Reason:{' '}
+                      </span>
+                      {rec.reason}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
     </aside>
   );
 }

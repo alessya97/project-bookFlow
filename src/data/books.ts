@@ -34,7 +34,7 @@ export const DEFAULT_ANALYZED_DRAFT: AnalyzedBookDraft = {
   genreCategory: 'Thrillers and mysteries',
   publishedYear: 2019,
   aiSummary:
-    "Alicia Berenson's life seems flawless until the evening she shoots her husband five times and never speaks another word. Criminal psychotherapist Theo Faber becomes obsessed with unlocking her silence and uncovering the truth behind the murder.",
+    "La vita di Alicia Berenson sembra perfetta fino alla sera in cui spara cinque colpi al marito e non pronuncia più una sola parola. Lo psicoterapeuta criminale Theo Faber diventa ossessionato dall'idea di spezzare il suo silenzio e scoprire la verità dietro l'omicidio.",
   tags: ['Thriller', 'Mystery', 'Suspense'],
   coverUrl: COVER_SILENT_PATIENT,
   coverTone: '#253D47',
@@ -44,19 +44,19 @@ export const DEFAULT_ANALYZED_DRAFT: AnalyzedBookDraft = {
       title: 'Gone Girl',
       author: 'Gillian Flynn',
       reason:
-        'Unreliable narration and razor-sharp psychological twists inside a fractured marriage.',
+        'Narrazione inaffidabile e colpi di scena psicologici taglienti dentro un matrimonio in frantumi.',
     },
     {
       title: 'The Maidens',
       author: 'Alex Michaelides',
       reason:
-        'Same atmospheric Greek mythology motifs and dark obsessive therapeutic tension.',
+        'Gli stessi suggestivi richiami alla mitologia greca e la stessa cupa tensione terapeutica ossessiva.',
     },
     {
       title: 'The Woman in the Window',
       author: 'A. J. Finn',
       reason:
-        'Claustrophobic suspense centered on isolation, memory gaps, and a shocking reveal.',
+        'Suspense claustrofobica incentrata su isolamento, vuoti di memoria e una rivelazione sconvolgente.',
     },
   ],
 };
@@ -891,7 +891,7 @@ const CURATED_KNOWLEDGE_BASE: Record<string, AnalyzedBookDraft> = {
     genreCategory: 'Thrillers and mysteries',
     publishedYear: 2012,
     aiSummary:
-      'On their fifth wedding anniversary, Amy Dunne vanishes from her Missouri home, leaving behind a trail of cryptic clues and mounting media suspicion against her husband Nick. Dual perspectives slowly peel back a chilling war of manipulation.',
+      'Nel giorno del quinto anniversario di matrimonio, Amy Dunne scompare dalla sua casa in Missouri, lasciando dietro di sé una scia di indizi criptici e crescenti sospetti mediatici sul marito Nick. Due punti di vista svelano lentamente una agghiacciante guerra di manipolazioni.',
     tags: ['Thriller', 'Mystery', 'Suspense'],
     coverTone: '#2E3A46',
     recommendations: [
@@ -899,19 +899,19 @@ const CURATED_KNOWLEDGE_BASE: Record<string, AnalyzedBookDraft> = {
         title: 'The Silent Patient',
         author: 'Alex Michaelides',
         reason:
-          'Builds toward a jaw-dropping perspective twist with clinical psychological tension.',
+          'Costruisce un colpo di scena sbalorditivo con una tensione psicologica da manuale clinico.',
       },
       {
         title: 'Sharp Objects',
         author: 'Gillian Flynn',
         reason:
-          'Flynn’s dark debut exploring family trauma and small-town secrets.',
+          'Il cupo esordio di Flynn, tra traumi familiari e segreti di provincia.',
       },
       {
         title: 'The Girl on the Train',
         author: 'Paula Hawkins',
         reason:
-          'Fractured memory and unreliable witnesses around a suburban disappearance.',
+          'Memoria frammentata e testimoni inaffidabili attorno a una scomparsa in periferia.',
       },
     ],
   },
@@ -922,7 +922,7 @@ const CURATED_KNOWLEDGE_BASE: Record<string, AnalyzedBookDraft> = {
     genreCategory: 'Thrillers and mysteries',
     publishedYear: 2021,
     aiSummary:
-      'Grieving group therapist Mariana Andros travels to Cambridge University after her niece’s friend is murdered. She becomes convinced that a charismatic Greek tragedy professor and his secret society of female students hold the key.',
+      'Ancora in lutto, la terapeuta di gruppo Mariana Andros si reca all’Università di Cambridge dopo l’omicidio di un’amica della nipote. Si convince che un carismatico professore di tragedia greca e la sua società segreta di studentesse custodiscano la chiave del mistero.',
     tags: ['Thriller', 'Dark Academia', 'Mystery'],
     coverTone: '#313F4A',
     recommendations: [
@@ -930,19 +930,19 @@ const CURATED_KNOWLEDGE_BASE: Record<string, AnalyzedBookDraft> = {
         title: 'The Secret History',
         author: 'Donna Tartt',
         reason:
-          'The definitive dark-academia murder story steeped in classical Greek obsession.',
+          'Il romanzo dark academia per eccellenza, un omicidio intriso di ossessione per la Grecia classica.',
       },
       {
         title: 'The Silent Patient',
         author: 'Alex Michaelides',
         reason:
-          'Shares the same psychiatric lens and interlocking twist architecture.',
+          'Condivide lo stesso sguardo psichiatrico e la stessa struttura di colpi di scena a incastro.',
       },
       {
         title: 'Ninth House',
         author: 'Leigh Bardugo',
         reason:
-          'Moody campus murder mystery woven through elite secret societies.',
+          'Cupo giallo universitario intrecciato alle società segrete d’élite.',
       },
     ],
   },
@@ -953,7 +953,7 @@ const CURATED_KNOWLEDGE_BASE: Record<string, AnalyzedBookDraft> = {
     genreCategory: 'Thrillers and mysteries',
     publishedYear: 2018,
     aiSummary:
-      'Agoraphobic child psychologist Anna Fox spends her days watching her Manhattan neighbors from behind her window. One night she witnesses an act of violence across the street—only to be told the woman she saw does not exist.',
+      'La psicologa infantile agorafobica Anna Fox passa le giornate a osservare i vicini di Manhattan dalla finestra. Una notte assiste a un atto di violenza nella casa di fronte, ma le dicono che la donna che ha visto non esiste.',
     tags: ['Suspense', 'Thriller', 'Mystery'],
     coverTone: '#3A3242',
     recommendations: [
@@ -961,19 +961,19 @@ const CURATED_KNOWLEDGE_BASE: Record<string, AnalyzedBookDraft> = {
         title: 'The Silent Patient',
         author: 'Alex Michaelides',
         reason:
-          'Features a psychologist protagonist entangled in an unreliable truth.',
+          'Una protagonista psicologa intrappolata in una verità inaffidabile.',
       },
       {
         title: 'Behind Closed Doors',
         author: 'B. A. Paris',
         reason:
-          'Tight claustrophobic tension hidden behind an idealized domestic facade.',
+          'Tensione claustrofobica nascosta dietro una facciata domestica idealizzata.',
       },
       {
         title: 'Before I Go to Sleep',
         author: 'S. J. Watson',
         reason:
-          'Memory-loss thriller where every clue feels dangerously uncertain.',
+          'Thriller sulla perdita di memoria in cui ogni indizio appare pericolosamente incerto.',
       },
     ],
   },
@@ -984,7 +984,7 @@ const CURATED_KNOWLEDGE_BASE: Record<string, AnalyzedBookDraft> = {
     genreCategory: 'Non-fiction',
     publishedYear: 2011,
     aiSummary:
-      'Harari traces Homo sapiens from foraging bands in East Africa to the cognitive, agricultural, and scientific revolutions that reshaped the planet. He argues that shared myths—money, nations, and laws—enabled large-scale human cooperation.',
+      'Harari ripercorre la storia dell’Homo sapiens, dai gruppi di raccoglitori dell’Africa orientale alle rivoluzioni cognitiva, agricola e scientifica che hanno trasformato il pianeta. Sostiene che miti condivisi come il denaro, le nazioni e le leggi abbiano reso possibile la cooperazione umana su larga scala.',
     tags: ['History', 'Anthropology', 'Non-fiction'],
     coverTone: '#523C2D',
     recommendations: [
@@ -992,19 +992,19 @@ const CURATED_KNOWLEDGE_BASE: Record<string, AnalyzedBookDraft> = {
         title: 'Guns, Germs, and Steel',
         author: 'Jared Diamond',
         reason:
-          'Examines how geography and ecology shaped the divergence of civilizations.',
+          'Analizza come geografia ed ecologia abbiano determinato i diversi destini delle civiltà.',
       },
       {
         title: 'The Selfish Gene',
         author: 'Richard Dawkins',
         reason:
-          'Explores the biological roots of cooperation and cultural transmission.',
+          'Esplora le radici biologiche della cooperazione e della trasmissione culturale.',
       },
       {
         title: 'Homo Deus',
         author: 'Yuval Noah Harari',
         reason:
-          'Harari’s forward-looking sequel examining biotechnology and AI.',
+          'Il seguito di Harari, proiettato nel futuro tra biotecnologie e intelligenza artificiale.',
       },
     ],
   },
@@ -1127,7 +1127,7 @@ export function analyzeBookLocally(
     genre: inferred.genre,
     genreCategory: inferred.genreCategory,
     publishedYear: 2022,
-    aiSummary: `${title} by ${displayAuthor} weaves an absorbing ${inferred.genre.toLowerCase()} narrative centered on pivotal choices, shifting perspectives, and enduring human tension. Blending rich atmosphere with brisk pacing, it rewards attentive readers from opening chapter to final reveal.`,
+    aiSummary: `${title} di ${displayAuthor} intreccia una narrazione coinvolgente, costruita attorno a scelte decisive, punti di vista mutevoli e una tensione umana costante. Unendo un’atmosfera ricca a un ritmo serrato, ripaga il lettore attento dal primo capitolo fino alla rivelazione finale.`,
     userReview: userReview?.trim() || undefined,
     tags: inferred.tags,
     coverTone: pickTone(title + displayAuthor),
@@ -1136,19 +1136,19 @@ export function analyzeBookLocally(
         title: 'Piranesi',
         author: 'Susanna Clarke',
         reason:
-          'Atmospheric mystery driven by memory, discovery, and quiet wonder.',
+          'Un mistero suggestivo guidato da memoria, scoperta e silenziosa meraviglia.',
       },
       {
         title: 'The Shadow of the Wind',
         author: 'Carlos Ruiz Zafón',
         reason:
-          'Richly layered storytelling blending literary intrigue with emotional depth.',
+          'Una narrazione ricca e stratificata che unisce intrigo letterario e profondità emotiva.',
       },
       {
         title: 'Klara and the Sun',
         author: 'Kazuo Ishiguro',
         reason:
-          'Delicate, thought-provoking prose examining perception and devotion.',
+          'Una prosa delicata e stimolante che indaga percezione e devozione.',
       },
     ],
   };
