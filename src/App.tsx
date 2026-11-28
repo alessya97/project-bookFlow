@@ -1,0 +1,350 @@
+import { useMemo, useState } from 'react';
+import { BooksTable } from './components/BooksTable';
+import { MobileBottomBar } from './components/MobileBottomBar';
+import { MobileFilterSheet } from './components/MobileFilterSheet';
+import { Sidebar } from './components/Sidebar';
+import { SmartBookshelf } from './components/SmartBookshelf';
+import {
+  analyzeBookLocally,
+  DEFAULT_ANALYZED_DRAFT,
+  INITIAL_BOOKS,
+} from './data/books';
+import {
+  AnalyzedBookDraft,
+  Book,
+  BookRecommendation,
+  ShelfListType,
+} from './types/book';
+
+export default function App() {
+  const [books, setBooks] = useState<Book[]>(INITIAL_BOOKS);
+  const [activeShelf, setActiveShelf] = useState<ShelfListType>('wishlist');
+  const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Smart Bookshelf state (initially matches "The Silent Patient" from the screenshots)
+  const [titleInput, setTitleInput] = useState(DEFAULT_ANALYZED_DRAFT.title);
+  const [authorInput, setAuthorInput] = useState(DEFAULT_ANALYZED_DRAFT.author);
+  const [reviewInput, setReviewInput] = useState('');
+  const [draft, setDraft] = useState<AnalyzedBookDraft>(DEFAULT_ANALYZED_DRAFT);
+  const [selectedBookId, setSelectedBookId] = useState<string | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [statusBanner, setStatusBanner] = useState<string | null>(null);
+
+  // Mobile navigation state
+  const [mobileView, setMobileView] = useState<'list' | 'bookshelf'>('list');
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  const wishlistCount = useMemo(
+    () => books.filter((b) => b.shelf === 'wishlist').length,
+    [books]
+  );
+
+  const readCount = useMemo(
+    () => books.filter((b) => b.shelf === 'read').length,
+    [books]
+  );
+
+  const filteredBooks = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return books.filter((book) => {
+      if (book.shelf !== activeShelf) return false;
+      if (selectedGenre && book.genreCategory !== selectedGenre) return false;
+      if (
+        selectedTag &&
+        !book.tags.some((t) => t.toLowerCase() === selectedTag.toLowerCase())
+      ) {
+        return false;
+      }
+      if (q) {
+        const matchesQuery =
+          book.title.toLowerCase().includes(q) ||
+          book.author.toLowerCase().includes(q) ||
+          book.genre.toLowerCase().includes(q);
+        if (!matchesQuery) return false;
+      }
+      return true;
+    });
+  }, [books, activeShelf, selectedGenre, selectedTag, searchQuery]);
+
+  const matchingCatalogBook = useMemo(() => {
+    const normalizedTitle = draft.title.trim().toLowerCase();
+    const normalizedAuthor = draft.author.trim().toLowerCase();
+    return (
+      books.find(
+        (b) =>
+          b.title.toLowerCase() === normalizedTitle &&
+          b.author.toLowerCase() === normalizedAuthor
+      ) ?? null
+    );
+  }, [books, draft.title, draft.author]);
+
+  const showTemporaryStatus = (message: string) => {
+    setStatusBanner(message);
+    window.setTimeout(() => {
+      setStatusBanner((prev) => (prev === message ? null : prev));
+    }, 3200);
+  };
+
+  const handleSelectShelf = (shelf: ShelfListType) => {
+    setActiveShelf(shelf);
+    setSelectedBookId(null);
+  };
+
+  const handleClearFilters = () => {
+    setSelectedGenre(null);
+    setSelectedTag(null);
+    setSearchQuery('');
+  };
+
+  const handleSelectBook = (book: Book) => {
+    setSelectedBookId(book.id);
+    setTitleInput(book.title);
+    setAuthorInput(book.author);
+    setReviewInput(book.userReview ?? '');
+    setStatusBanner(null);
+    setDraft({
+      title: book.title,
+      author: book.author,
+      genre: book.genre,
+      genreCategory: book.genreCategory,
+      publishedYear: book.publishedYear ?? 2020,
+      aiSummary: book.aiSummary,
+      userReview: book.userReview,
+      tags: [
+        book.tags[0] || 'Literature',
+        book.tags[1] || 'Catalog',
+        book.tags[2] || 'Reading',
+      ],
+      recommendations: [
+        book.recommendations[0] || DEFAULT_ANALYZED_DRAFT.recommendations[0],
+        book.recommendations[1] || DEFAULT_ANALYZED_DRAFT.recommendations[1],
+        book.recommendations[2] || DEFAULT_ANALYZED_DRAFT.recommendations[2],
+      ],
+      coverUrl: book.coverUrl,
+      coverTone: book.coverTone,
+      isbn: book.isbn,
+    });
+    setMobileView('bookshelf');
+  };
+
+  const runAnalysis = (title: string, author: string, review?: string) => {
+    const trimmedTitle = title.trim();
+    if (!trimmedTitle) return;
+
+    setIsAnalyzing(true);
+    setStatusBanner(null);
+
+    window.setTimeout(() => {
+      const result = analyzeBookLocally(
+        trimmedTitle,
+        author.trim(),
+        books,
+        review
+      );
+      setDraft(result);
+      setSelectedBookId(null);
+      setIsAnalyzing(false);
+    }, 320);
+  };
+
+  const handleAnalyze = () => {
+    runAnalysis(titleInput, authorInput, reviewInput);
+  };
+
+  const handleAddBook = (targetShelf: ShelfListType) => {
+    const cleanTitle = draft.title.trim();
+    const cleanAuthor = draft.author.trim();
+
+    const duplicate = books.find(
+      (b) =>
+        b.title.trim().toLowerCase() === cleanTitle.toLowerCase() &&
+        b.author.trim().toLowerCase() === cleanAuthor.toLowerCase()
+    );
+
+    if (duplicate) {
+      showTemporaryStatus(
+        `"${duplicate.title}" is already in your ${
+          duplicate.shelf === 'wishlist' ? 'Wishlist' : 'Read'
+        } list.`
+      );
+      return;
+    }
+
+    const newBook: Book = {
+      id: `book-${Date.now()}`,
+      title: cleanTitle,
+      author: cleanAuthor,
+      genre: draft.genre,
+      genreCategory: draft.genreCategory,
+      publishedYear: draft.publishedYear,
+      aiSummary: draft.aiSummary,
+      userReview: reviewInput.trim() || draft.userReview,
+      tags: draft.tags,
+      recommendations: draft.recommendations,
+      coverUrl: draft.coverUrl,
+      coverTone: draft.coverTone,
+      isbn: draft.isbn,
+      shelf: targetShelf,
+      status: 'processed',
+      createdAt: new Date().toISOString(),
+    };
+
+    setBooks((prev) => [...prev, newBook]);
+    setActiveShelf(targetShelf);
+    setSelectedBookId(newBook.id);
+    setSelectedGenre(null);
+    setSelectedTag(null);
+    showTemporaryStatus(`Added "${newBook.title}" to ${targetShelf === 'wishlist' ? 'Wishlist' : 'Read'}.`);
+  };
+
+  const handleMoveShelf = (bookId: string, targetShelf: ShelfListType) => {
+    setBooks((prev) =>
+      prev.map((b) => (b.id === bookId ? { ...b, shelf: targetShelf } : b))
+    );
+    setActiveShelf(targetShelf);
+    showTemporaryStatus(
+      `Moved to ${targetShelf === 'wishlist' ? 'Wishlist' : 'Read'}.`
+    );
+  };
+
+  const handleDeleteBook = (bookId: string) => {
+    const target = books.find((b) => b.id === bookId);
+    setBooks((prev) => prev.filter((b) => b.id !== bookId));
+    if (selectedBookId === bookId) {
+      setSelectedBookId(null);
+    }
+    if (target) {
+      showTemporaryStatus(`Removed "${target.title}" from catalog.`);
+    }
+  };
+
+  const handleSelectTag = (tag: string) => {
+    setSelectedTag((prev) => (prev === tag ? null : tag));
+    setMobileView('list');
+  };
+
+  const handleSelectRecommendation = (rec: BookRecommendation) => {
+    setTitleInput(rec.title);
+    setAuthorInput(rec.author);
+    setReviewInput('');
+    runAnalysis(rec.title, rec.author);
+  };
+
+  return (
+    <div className="min-h-screen w-full bg-[#F3F3F1] text-[#171717]">
+      {/* Desktop 3-Column Workspace */}
+      <div className="hidden lg:flex min-h-screen w-full items-stretch lg:pl-[256px]">
+        <Sidebar
+          activeShelf={activeShelf}
+          onSelectShelf={handleSelectShelf}
+          wishlistCount={wishlistCount}
+          readCount={readCount}
+          selectedGenre={selectedGenre}
+          onSelectGenre={(genre) => {
+            setSelectedGenre(genre);
+            setSelectedTag(null);
+          }}
+        />
+
+        <main className="flex flex-1 min-w-0 bg-[#F3F3F1]">
+          <BooksTable
+            books={filteredBooks}
+            activeShelf={activeShelf}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            selectedGenre={selectedGenre}
+            selectedTag={selectedTag}
+            onClearFilters={handleClearFilters}
+            selectedBookId={selectedBookId}
+            onSelectBook={handleSelectBook}
+            onOpenMobileFilters={() => setMobileFiltersOpen(true)}
+          />
+        </main>
+
+        <SmartBookshelf
+          titleInput={titleInput}
+          authorInput={authorInput}
+          reviewInput={reviewInput}
+          onTitleInputChange={setTitleInput}
+          onAuthorInputChange={setAuthorInput}
+          onReviewInputChange={setReviewInput}
+          onAnalyze={handleAnalyze}
+          isAnalyzing={isAnalyzing}
+          draft={draft}
+          matchingCatalogBook={matchingCatalogBook}
+          onAddBook={handleAddBook}
+          onMoveShelf={handleMoveShelf}
+          onDeleteBook={handleDeleteBook}
+          onSelectTag={handleSelectTag}
+          selectedTag={selectedTag}
+          onSelectRecommendation={handleSelectRecommendation}
+          statusBanner={statusBanner}
+        />
+      </div>
+
+      {/* Mobile Two-Screen Responsive Layout */}
+      <div className="lg:hidden min-h-screen w-full">
+        {mobileView === 'list' ? (
+          <div className="min-h-screen bg-[#F3F3F1]">
+            <BooksTable
+              books={filteredBooks}
+              activeShelf={activeShelf}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              selectedGenre={selectedGenre}
+              selectedTag={selectedTag}
+              onClearFilters={handleClearFilters}
+              selectedBookId={selectedBookId}
+              onSelectBook={handleSelectBook}
+              onOpenMobileFilters={() => setMobileFiltersOpen(true)}
+            />
+
+            <MobileBottomBar
+              activeShelf={activeShelf}
+              onSelectShelf={handleSelectShelf}
+              onOpenBookshelf={() => setMobileView('bookshelf')}
+            />
+
+            <MobileFilterSheet
+              open={mobileFiltersOpen}
+              onClose={() => setMobileFiltersOpen(false)}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              selectedGenre={selectedGenre}
+              onSelectGenre={(genre) => {
+                setSelectedGenre(genre);
+                setSelectedTag(null);
+              }}
+              onClearAll={handleClearFilters}
+            />
+          </div>
+        ) : (
+          <div className="min-h-screen bg-[#D8D8D1]">
+            <SmartBookshelf
+              titleInput={titleInput}
+              authorInput={authorInput}
+              reviewInput={reviewInput}
+              onTitleInputChange={setTitleInput}
+              onAuthorInputChange={setAuthorInput}
+              onReviewInputChange={setReviewInput}
+              onAnalyze={handleAnalyze}
+              isAnalyzing={isAnalyzing}
+              draft={draft}
+              matchingCatalogBook={matchingCatalogBook}
+              onAddBook={handleAddBook}
+              onMoveShelf={handleMoveShelf}
+              onDeleteBook={handleDeleteBook}
+              onSelectTag={handleSelectTag}
+              selectedTag={selectedTag}
+              onSelectRecommendation={handleSelectRecommendation}
+              statusBanner={statusBanner}
+              onBackMobile={() => setMobileView('list')}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
