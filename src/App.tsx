@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BooksTable } from './components/BooksTable';
 import { MobileBottomBar } from './components/MobileBottomBar';
 import { MobileFilterSheet } from './components/MobileFilterSheet';
@@ -16,8 +16,31 @@ import {
   ShelfListType,
 } from './types/book';
 
+const STORAGE_KEY = 'bookflow.books.v1';
+
+/** Loads the saved catalog, falling back to the initial books. */
+function loadBooks(): Book[] {
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (!saved) return INITIAL_BOOKS;
+    const parsed: unknown = JSON.parse(saved);
+    return Array.isArray(parsed) ? (parsed as Book[]) : INITIAL_BOOKS;
+  } catch {
+    return INITIAL_BOOKS;
+  }
+}
+
 export default function App() {
-  const [books, setBooks] = useState<Book[]>(INITIAL_BOOKS);
+  const [books, setBooks] = useState<Book[]>(loadBooks);
+
+  // Persist the catalog on every change (add, move, delete).
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+    } catch (error) {
+      console.error('Could not save books to localStorage:', error);
+    }
+  }, [books]);
   const [activeShelf, setActiveShelf] = useState<ShelfListType>('wishlist');
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
