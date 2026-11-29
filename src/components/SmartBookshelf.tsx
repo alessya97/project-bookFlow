@@ -328,8 +328,14 @@ export function SmartBookshelf({
               Recommendations
             </h3>
 
+            {draft.recommendations.length === 0 && (
+              <p className="text-[12px] leading-relaxed text-[#73736E]">
+                No recommendations returned by the analysis.
+              </p>
+            )}
+
             <div className="divide-y divide-[#BFBFB8]">
-              {draft.ai_recommendations.map((rec, index) => (
+              {draft.recommendations.map((rec, index) => (
                 <button
                   key={`${rec.title}-${index}`}
                   type="button"

@@ -57,56 +57,8 @@ function unwrap(raw: unknown): Record<string, unknown> | null {
   return isObject(value) ? value : null;
 }
 
-const REC_LIST_KEYS = [
-  'ai_recommendations',
-  'aiRecommendations',
-  'recommendations',
-  'recommendation',
-  'raccomandazioni',
-  'consigli',
-  'suggestions',
-  'suggerimenti',
-  'similar_books',
-  'similarBooks',
-];
-const REC_TITLE_KEYS = [
-  'title',
-  'titolo',
-  'book_title',
-  'bookTitle',
-  'book',
-  'libro',
-  'name',
-  'nome',
-];
-const REC_AUTHOR_KEYS = [
-  'author',
-  'autore',
-  'author_name',
-  'authorName',
-  'writer',
-  'scrittore',
-];
-const REC_REASON_KEYS = [
-  'reason',
-  'motivo',
-  'motivazione',
-  'reasoning',
-  'why',
-  'perche',
-  'perché',
-  'explanation',
-  'description',
-  'descrizione',
-];
-
-const pick = (obj: Record<string, unknown>, keys: string[]) => {
-  for (const k of keys) {
-    const v = str(obj[k]);
-    if (v) return v;
-  }
-  return undefined;
-};
+/** Field names produced by the n8n workflow for the recommendations. */
+const REC_LIST_KEY = 'ai_recommendations';
 
 /** Parses a JSON string, returns the value unchanged otherwise. */
 const maybeJson = (v: unknown): unknown => {
@@ -135,11 +87,9 @@ function findRecommendationList(
     }
     return undefined;
   }
-  for (const key of REC_LIST_KEYS) {
-    const list = maybeJson(value[key as keyof typeof value]);
-    if (Array.isArray(list)) return list;
-    if (isObject(list)) return Object.values(list); // { "1": {...}, "2": {...} }
-  }
+  const list = maybeJson((value as Record<string, unknown>)[REC_LIST_KEY]);
+  if (Array.isArray(list)) return list;
+  if (isObject(list)) return Object.values(list); // { "1": {...}, "2": {...} }
   for (const nested of Object.values(value)) {
     const found = findRecommendationList(nested, depth + 1);
     if (found) return found;
@@ -149,31 +99,24 @@ function findRecommendationList(
 
 function parseRecommendation(item: unknown): BookRecommendation | null {
   const value = maybeJson(item);
-  if (typeof value === 'string') {
-    const title = str(value);
-    return title ? { title, author: '', reason: '' } : null;
-  }
   if (!isObject(value)) return null;
-  // { book: { title, author }, reason }
-  const inner = isObject(value.book) ? value.book : value;
-  const title = pick(inner, REC_TITLE_KEYS);
+  const title = str(value.title);
   if (!title) return null;
   return {
     title,
-    author: pick(inner, REC_AUTHOR_KEYS) ?? pick(value, REC_AUTHOR_KEYS) ?? '',
-    reason: pick(value, REC_REASON_KEYS) ?? pick(inner, REC_REASON_KEYS) ?? '',
+    author: str(value.author) ?? '',
+    reason: str(value.reason) ?? '',
   };
 }
 
-/** Returns up to 3 recommendations from the webhook, or undefined if none. */
-function parseRecommendations(data: unknown): BookRecommendation[] | undefined {
+/** Returns up to 3 recommendations read from `ai_recommendations`. */
+function parseRecommendations(data: unknown): BookRecommendation[] {
   const list = findRecommendationList(data);
-  if (!list) return undefined;
-  const recs = list
+  if (!list) return [];
+  return list
     .map(parseRecommendation)
     .filter((r): r is BookRecommendation => r !== null)
     .slice(0, 3);
-  return recs.length > 0 ? recs : undefined;
 }
 
 function parseTags(v: unknown): AnalyzedBookDraft['tags'] | undefined {
@@ -218,7 +161,9 @@ export async function analyzeBookViaWebhook(
   const data = unwrap(raw);
   if (!data) {
     const summary = str(text);
-    return summary ? { ...fallback, aiSummary: summary } : fallback;
+    return summary
+      ? { ...fallback, aiSummary: summary, recommendations: [] }
+      : { ...fallback, recommendations: [] };
   }
 
   const year = Number(data.publishedYear ?? data.published_year ?? data.year);
@@ -241,7 +186,8 @@ export async function analyzeBookViaWebhook(
       str(data.plot) ??
       fallback.aiSummary,
     tags: parseTags(data.tags) ?? fallback.tags,
-    recommendations: parseRecommendations(raw) ?? fallback.recommendations,
+    // Recommendations come only from n8n, never from the local fallback.
+    recommendations: parseRecommendations(raw),
     coverUrl: str(data.coverUrl) ?? str(data.cover_url) ?? fallback.coverUrl,
     isbn: str(data.isbn) ?? fallback.isbn,
   };

@@ -6,7 +6,6 @@ import { Sidebar } from './components/Sidebar';
 import { SmartBookshelf } from './components/SmartBookshelf';
 import {
   analyzeBookLocally,
-  DEFAULT_ANALYZED_DRAFT,
   INITIAL_BOOKS,
 } from './data/books';
 import { analyzeBookViaWebhook } from './services/analyzeWebhook';
@@ -129,11 +128,7 @@ export default function App() {
         book.tags[1] || 'Catalog',
         book.tags[2] || 'Reading',
       ],
-      recommendations: [
-        book.recommendations[0] || DEFAULT_ANALYZED_DRAFT.recommendations[0],
-        book.recommendations[1] || DEFAULT_ANALYZED_DRAFT.recommendations[1],
-        book.recommendations[2] || DEFAULT_ANALYZED_DRAFT.recommendations[2],
-      ],
+      recommendations: book.recommendations.slice(0, 3),
       coverUrl: book.coverUrl,
       coverTone: book.coverTone,
       isbn: book.isbn,
@@ -176,7 +171,8 @@ export default function App() {
       setDraft(result);
     } catch (error) {
       console.error('Analyze webhook failed:', error);
-      setDraft(localResult);
+      // No fake recommendations: they must come from n8n.
+      setDraft({ ...localResult, recommendations: [] });
       showTemporaryStatus(
         'Analysis service unavailable, showing a local analysis.'
       );

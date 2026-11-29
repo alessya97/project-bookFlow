@@ -1096,11 +1096,7 @@ export function analyzeBookLocally(
         existing.tags[1] || 'Catalog',
         existing.tags[2] || 'Reading',
       ],
-      recommendations: [
-        existing.recommendations[0] || DEFAULT_ANALYZED_DRAFT.recommendations[0],
-        existing.recommendations[1] || DEFAULT_ANALYZED_DRAFT.recommendations[1],
-        existing.recommendations[2] || DEFAULT_ANALYZED_DRAFT.recommendations[2],
-      ],
+      recommendations: existing.recommendations.slice(0, 3),
       coverUrl: existing.coverUrl,
       coverTone: existing.coverTone,
       isbn: existing.isbn,
@@ -1131,25 +1127,7 @@ export function analyzeBookLocally(
     userReview: userReview?.trim() || undefined,
     tags: inferred.tags,
     coverTone: pickTone(title + displayAuthor),
-    recommendations: [
-      {
-        title: 'Piranesi',
-        author: 'Susanna Clarke',
-        reason:
-          'Un mistero suggestivo guidato da memoria, scoperta e silenziosa meraviglia.',
-      },
-      {
-        title: 'The Shadow of the Wind',
-        author: 'Carlos Ruiz Zafón',
-        reason:
-          'Una narrazione ricca e stratificata che unisce intrigo letterario e profondità emotiva.',
-      },
-      {
-        title: 'Klara and the Sun',
-        author: 'Kazuo Ishiguro',
-        reason:
-          'Una prosa delicata e stimolante che indaga percezione e devozione.',
-      },
-    ],
+    // Recommendations are provided only by the n8n workflow.
+    recommendations: [],
   };
 }
